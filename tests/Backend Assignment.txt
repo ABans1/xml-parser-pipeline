@@ -1,0 +1,37 @@
+﻿Assignment: Concurrent XML Parsing Pipeline
+Background
+You're building a service that processes XML feeds from external sources. Given a list of XML URLs, the system needs to fetch each, parse it, extract structured data, and store the results. The system should be observable — you should be able to check what's happening and debug failures.
+Requirements
+Core functionality:
+1. Input: A list of 100 XML URLs XML List
+2. Processing per URL:
+   * Fetch the XML over HTTP
+   * Parse it and extract structured records (e.g., article title, link, published date, author, summary)
+   * Persist the extracted records to a database
+   * Handle malformed XML gracefully (handle the criteria on when it should crash or get gracefully handle
+   * Concurrency: Process URLs concurrently. You're free to choose the approach, asyncio, threads, or a worker pool. Justify your choice in the README.
+3. Trigger: POST /jobs starts a processing run and returns a job_id immediately.
+4. Monitoring endpoint:
+* GET /jobs/:id — returns job status: total URLs, completed, failed, in-progress, pending, elapsed time
+* GET /jobs/:id/tasks — returns per-URL status (URL, status, error if any, records extracted)
+5. Logging: Use structured logs (JSON format) for key events: URL fetch started, fetch failed, parse failed, records persisted. Logs must include job_id so you can trace a single job's execution.
+6. Retries: Network errors (timeouts, connection failures) should be retried with backoff. 404s and malformed XML should not be retried. Max 3 attempts.
+Constraints
+* Any stack of choice
+* Use any open-source tools — Postgres, Redis, RabbitMQ, Celery, RQ, Arq,temporal, asyncio, threading, etc.
+* No paid services
+
+
+Deliverables
+1. Working code in a Git repo
+2. README.md with:
+   * How to run it
+   * Design decisions: concurrency model chosen and why, queue/worker choice and why, logging strategy
+   * Tradeoffs you made: what you'd do differently with more time
+   * How this breaks at 10x scale (1000 URLs) and 100x scale (10k URLs) — specific bottlenecks, not generic answers
+3. A short demo: run with all 100 URLs, share the final job status output
+4. Should run locally via docker-compose up
+
+
+Suggested libraries
+For XML parsing: feedparser (best for RSS/Atom feeds), lxml, BeautifulSoup with lxml-xml, or Python's built-in xml.etree.ElementTree. Pick what fits and justify in the README.
